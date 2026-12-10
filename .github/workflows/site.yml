@@ -23,6 +23,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+
       - name: Baixar o zip do site da release mais recente
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,6 +33,13 @@ jobs:
           gh release download --repo "${{ github.repository }}" --pattern '*.zip' --dir dl
           unzip -o dl/*.zip -x '__MACOSX/*' -d _site
           touch _site/.nojekyll
+
+      - name: Usar o index.html da branch main (com o Meta Pixel)
+        run: |
+          DEST=$(dirname "$(find _site -name index.html -not -path '*/__MACOSX/*' | head -n 1)")
+          [ -z "$DEST" ] || [ "$DEST" = "." ] && DEST=_site
+          cp index.html "$DEST/index.html"
+          grep -c "1149355751297458" "$DEST/index.html"
           ls -la _site
 
       - uses: actions/configure-pages@v5
